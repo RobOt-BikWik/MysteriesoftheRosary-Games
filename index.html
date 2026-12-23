@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mysteries of the Rosary Games</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e2e8f0;
+      margin: 0;
+      padding: 20px;
+      color: #1e293b;
+    }
+    .tab-bar {
+      max-width: 1000px;
+      margin: 0 auto 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .tab-btn.active {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+      box-shadow: 0 4px 10px rgba(30, 58, 138, 0.25);
+    }
+    .game-section {
+      display: none;
+    }
+    .game-section.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab-sorting">🧩 Mystery Sorting Game</button>
+    <button class="tab-btn" id="tab-jeopardy">🏆 Rosary Jeopardy</button>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- GAME 1: MYSTERIES SORTING GAME             -->
+  <!-- ========================================== -->
+  <div id="game-sorting" class="game-section active">
+    <div id="rosary-game-container" style="max-width: 1000px; margin: 0 auto; padding: 20px; background: #f8fafc; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08);">
+      
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #e2e8f0;">
+        <div>
+          <h2 style="margin: 0; color: #1e293b; font-size: 1.5rem;">Mysteries of the Rosary Sorting Game</h2>
+          <p style="margin: 5px 0 0; color: #64748b; font-size: 0.95rem;">Drag each mystery—or tap a mystery and then tap a column—to sort all 20.</p>
+        </div>
+        <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+          <div style="background: #fff; padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: bold; color: #334155;">
+            ⏱️ Time: <span id="rg-timer">00:00</span>
+          </div>
+          <div style="background: #fff; padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; font-weight: bold; color: #334155;">
+            ⭐ Score: <span id="rg-score">0</span> / 20
+          </div>
+          <button id="rg-reset-btn" style="background: #3b82f6; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer;">Reset</button>
+        </div>
+      </div>
+
+      <div id="rg-feedback" style="min-height: 28px; margin-bottom: 15px; text-align: center; font-weight: bold; font-size: 1rem;"></div>
+
+      <!-- Pool of Unsorted Mysteries -->
+      <div id="rg-pool" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 80px; padding: 15px; background: #ffffff; border: 2px dashed #cbd5e1; border-radius: 10px; margin-bottom: 25px;"></div>
+
+      <!-- 4 Category Columns -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 15px;">
+        <div class="rg-column" data-category="Joyful" style="background: #fefce8; border: 2px solid #fde047; border-radius: 10px; padding: 12px; min-height: 260px;">
+          <h3 style="margin: 0 0 12px; text-align: center; color: #854d0e; border-bottom: 1px solid #fef08a; padding-bottom: 8px;">Joyful</h3>
+          <div class="rg-items" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
+        <div class="rg-column" data-category="Luminous" style="background: #eff6ff; border: 2px solid #93c5fd; border-radius: 10px; padding: 12px; min-height: 260px;">
+          <h3 style="margin: 0 0 12px; text-align: center; color: #1e40af; border-bottom: 1px solid #bfdbfe; padding-bottom: 8px;">Luminous</h3>
+          <div class="rg-items" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
+        <div class="rg-column" data-category="Sorrowful" style="background: #fef2f2; border: 2px solid #fca5a5; border-radius: 10px; padding: 12px; min-height: 260px;">
+          <h3 style="margin: 0 0 12px; text-align: center; color: #991b1b; border-bottom: 1px solid #fecaca; padding-bottom: 8px;">Sorrowful</h3>
+          <div class="rg-items" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+
+        <div class="rg-column" data-category="Glorious" style="background: #f0fdf4; border: 2px solid #86efac; border-radius: 10px; padding: 12px; min-height: 260px;">
+          <h3 style="margin: 0 0 12px; text-align: center; color: #166534; border-bottom: 1px solid #bbf7d0; padding-bottom: 8px;">Glorious</h3>
+          <div class="rg-items" style="display: flex; flex-direction: column; gap: 8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- GAME 2: ROSARY JEOPARDY (MULTIPLAYER)      -->
+  <!-- ========================================== -->
+  <div id="game-jeopardy" class="game-section">
+    <div id="rosary-jeopardy-container" style="max-width: 1000px; margin: 0 auto; padding: 20px; background: #0f172a; color: #f8fafc; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.25);">
+
+      <!-- Header -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 16px; padding-bottom: 15px; border-bottom: 2px solid #1e293b;">
+        <div>
+          <h2 style="margin: 0; color: #facc15; font-size: 1.6rem; letter-spacing: 0.5px;">Mysteries of the Rosary Jeopardy</h2>
+          <p style="margin: 4px 0 0; color: #94a3b8; font-size: 0.9rem;">Play solo or with up to 4 teams! Take turns picking clues, then finish with Final Jeopardy.</p>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button id="rj-setup-btn" style="background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 9px 13px; border-radius: 8px; font-weight: bold; cursor: pointer;">👥 Teams</button>
+          <button id="rj-final-btn" style="background: #eab308; color: #0f172a; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 800; cursor: pointer;">⭐ Final Jeopardy</button>
+          <button id="rj-reset-btn" style="background: #3b82f6; color: white; border: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; cursor: pointer;">Reset Board</button>
+        </div>
+      </div>
+
+      <!-- Turn Indicator Banner -->
+      <div id="rj-turn-banner" style="background: #172554; border: 1px solid #3b82f6; border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div style="font-size: 1rem; color: #dbeafe;">
+          🎯 Current Turn: <strong id="rj-current-turn-name" style="color: #facc15; font-size: 1.1rem;">Team 1</strong> <span style="color: #93c5fd; font-size: 0.9rem;">(picks next clue)</span>
+        </div>
+        <button id="rj-next-turn-btn" style="background: #1e40af; color: #ffffff; border: 1px solid #60a5fa; padding: 5px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">Skip / Next Turn ➔</button>
+      </div>
+
+      <!-- Multiplayer Setup Panel -->
+      <div id="rj-setup-panel" style="background: #1e293b; border: 2px solid #3b82f6; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+        <h3 style="margin: 0 0 12px; color: #facc15; font-size: 1.15rem;">Player / Team Setup</h3>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
+          <label for="rj-team-count" style="font-weight: 600; color: #cbd5e1;">Number of Players / Teams:</label>
+          <select id="rj-team-count" style="padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #ffffff; font-weight: bold; font-size: 0.95rem;">
+            <option value="1">1 Player (Solo)</option>
+            <option value="2" selected>2 Teams / Players</option>
+            <option value="3">3 Teams / Players</option>
+            <option value="4">4 Teams / Players</option>
+          </select>
+        </div>
+        <div id="rj-team-inputs" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 15px;"></div>
+        <button id="rj-start-game-btn" style="background: #22c55e; color: #ffffff; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer;">Save Teams</button>
+      </div>
+
+      <!-- Live Scoreboard -->
+      <div id="rj-scoreboard" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px;"></div>
+
+      <!-- Game Board -->
+      <div style="overflow-x: auto;">
+        <div id="rj-board" style="display: grid; grid-template-columns: repeat(5, minmax(140px, 1fr)); gap: 10px; min-width: 720px;"></div>
+      </div>
+
+      <!-- Regular Clue Modal -->
+      <div id="rj-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
+Correct Answer
+
+Reveal Answer
+Award or deduct points for each team, then close tile:
+
+Done / Next Turn
+
+
+⭐ Final Jeopardy ⭐
+Category: Prayers & History of the Rosary
+Enter each team's wager before revealing the Final Jeopardy clue (teams with $0 or less may wager up to $1,000):
+Lock Wagers & Show Clue
+Cancel
+
+In 1214, the Blessed Virgin Mary is traditionally believed to have appeared to this saint in Prouille, France, giving him the Rosary as a spiritual weapon.
+
+Reveal Final Answer
+Correct Answer
+Who is St. Dominic?
+
+Mark each team's response to automatically add or subtract their wager:
+
+Finish & See Final Standings
+
+
+// Navigation Tabs
+document.getElementById('tab-sorting').addEventListener('click', function() {
+document.getElementById('game-sorting').classList.add('active');
+document.getElementById('game-jeopardy').classList.remove('active');
+this.classList.add('active');
+document.getElementById('tab-jeopardy').classList.remove('active');
+});
+document.getElementById('tab-jeopardy').addEventListener('click', function() {
+document.getElementById('game-jeopardy').classList.add('active');
+document.getElementById('game-sorting').classList.remove('active');
+this.classList.add('active');
+document.getElementById('tab-sorting').classList.remove('active');
+});
+// ==========================================
+// GAME 1: SORTING GAME
+// ==========================================
+(function() {
+const mysteriesData = [
+{ text: "The Annunciation", category: "Joyful" },
+{ text: "The Visitation", category: "Joyful" },
+{ text: "The Nativity", category: "Joyful" },
+{ text: "The Presentation in the Temple", category: "Joyful" },
+{ text: "Finding Jesus in the Temple", category: "Joyful" },
+{ text: "The Baptism in the Jordan", category: "Luminous" },
+{ text: "The Wedding at Cana", category: "Luminous" },
+{ text: "Proclamation of the Kingdom", category: "Luminous" },
+{ text: "The Transfiguration", category: "Luminous" },
+{ text: "Institution of the Eucharist", category: "Luminous" },
+{ text: "The Agony in the Garden", category: "Sorrowful" },
+{ text: "The Scourging at the Pillar", category: "Sorrowful" },
+{ text: "The Crowning with Thorns", category: "Sorrowful" },
+{ text: "The Carrying of the Cross", category: "Sorrowful" },
+{ text: "The Crucifixion", category: "Sorrowful" },
+{ text: "The Resurrection", category: "Glorious" },
+{ text: "The Ascension", category: "Glorious" },
+{ text: "The Descent of the Holy Spirit", category: "Glorious" },
+{ text: "The Assumption of Mary", category: "Glorious" },
+{ text: "The Coronation of Mary", category: "Glorious" }
+];
+let score = 0;
+let seconds = 0;
+let timerInterval = null;
+let gameStarted = false;
+let selectedCard = null;
+const poolEl = document.getElementById("rg-pool");
+const scoreEl = document.getElementById("rg-score");
+const timerEl = document.getElementById("rg-timer");
+const feedbackEl = document.getElementById("rg-feedback");
+const resetBtn = document.getElementById("rg-reset-btn");
+const columns = document.querySelectorAll(".rg-column");
+function startTimer() {
+if (gameStarted) return;
+gameStarted = true;
+timerInterval = setInterval(function() {
+seconds++;
+const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+const secs = String(seconds % 60).padStart(2, '0');
+timerEl.textContent = mins + ":" + secs;
+}, 1000);
+}
+function showFeedback(msg, isSuccess) {
+feedbackEl.textContent = msg;
+feedbackEl.style.color = isSuccess ? "#15803d" : "#dc2626";
+}
+function handleAttempt(card, targetCategory, columnItemsContainer) {
+startTimer();
+const correctCategory = card.dataset.category;
+if (correctCategory === targetCategory) {
+card.draggable = false;
+card.style.background = "#ffffff";
+card.style.border = "1px solid #cbd5e1";
+card.style.cursor = "default";
+card.style.boxShadow = "none";
+columnItemsContainer.appendChild(card);
+score++;
+scoreEl.textContent = score;
+selectedCard = null;
+if (score === 20) {
+clearInterval(timerInterval);
+showFeedback("🎉 Congratulations! All 20 mysteries sorted in " + timerEl.textContent + "!", true);
+} else {
+showFeedback('✅ Correct! "' + card.textContent + '" belongs to the ' + targetCategory + ' Mysteries.', true);
+}
+} else {
+showFeedback('❌ Not quite! "' + card.textContent + '" is not one of the ' + targetCategory + ' Mysteries.', false);
+card.style.transform = "translateX(-5px)";
+setTimeout(function() { card.style.transform = "translateX(5px)"; }, 80);
+setTimeout(function() { card.style.transform = "translateX(0)"; }, 160);
+}
+}
+function initGame() {
+clearInterval(timerInterval);
+score = 0;
+seconds = 0;
+gameStarted = false;
+selectedCard = null;
+scoreEl.textContent = "0";
+timerEl.textContent = "00:00";
+feedbackEl.textContent = "Drag a mystery to a column, or tap a mystery and then tap a column.";
+feedbackEl.style.color = "#475569";
+poolEl.innerHTML = "";
+columns.forEach(function(col) { col.querySelector(".rg-items").innerHTML = ""; });
+const shuffled = mysteriesData.slice().sort(function() { return Math.random() - 0.5; });
+shuffled.forEach(function(item, index) {
+const card = document.createElement("div");
+card.textContent = item.text;
+card.dataset.category = item.category;
+card.id = "rg-card-" + index;
+card.draggable = true;
+card.style.cssText = "background: #f1f5f9; border: 1px solid #94a3b8; padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; font-weight: 500; color: #1e293b; cursor: grab; user-select: none; transition: transform 0.1s;";
+card.addEventListener("dragstart", function(e) {
+e.dataTransfer.setData("text/plain", card.id);
+});
+card.addEventListener("click", function() {
+if (!card.draggable) return;
+document.querySelectorAll("#rg-pool div").forEach(function(c) { c.style.outline = "none"; });
+if (selectedCard === card) {
+selectedCard = null;
+} else {
+selectedCard = card;
+card.style.outline = "3px solid #3b82f6";
+}
+});
+poolEl.appendChild(card);
+});
+}
+columns.forEach(function(col) {
+const itemsContainer = col.querySelector(".rg-items");
+const targetCategory = col.dataset.category;
+col.addEventListener("dragover", function(e) {
+e.preventDefault();
+});
+col.addEventListener("drop", function(e) {
+e.preventDefault();
+const cardId = e.dataTransfer.getData("text/plain");
+const card = document.getElementById(cardId);
+if (card && card.draggable) {
+handleAttempt(card, targetCategory, itemsContainer);
+}
+});
+col.addEventListener("click", function() {
+if (selectedCard && selectedCard.draggable) {
+selectedCard.style.outline = "none";
+handleAttempt(selectedCard, targetCategory, itemsContainer);
+}
+});
+});
+resetBtn.addEventListener("click", initGame);
+initGame();
+})();
+// ==========================================
+// GAME 2: MULTIPLAYER JEOPARDY + FINAL ROUND
+// ==========================================
+(function() {
+const categories = [
+{
+title: "Joyful",
+clues: [
+{ value: 100, clue: "The Angel Gabriel appears to Mary to announce she will conceive Jesus.", answer: "What is the Annunciation?" },
+{ value: 200, clue: "Mary travels to the hill country to visit her cousin Elizabeth.", answer: "What is the Visitation?" },
+{ value: 300, clue: "Jesus is born in a stable in Bethlehem.", answer: "What is the Nativity?" },
+{ value: 400, clue: "Mary and Joseph bring the infant Jesus to Jerusalem, where Simeon and Anna recognize Him.", answer: "What is the Presentation in the Temple?" },
+{ value: 500, clue: "After three days of searching, Mary and Joseph discover 12-year-old Jesus teaching the elders.", answer: "What is Finding Jesus in the Temple?" }
+]
+},
+{
+title: "Luminous",
+clues: [
+{ value: 100, clue: "The Holy Spirit descends like a dove on Jesus in the river where John is baptizing.", answer: "What is the Baptism of Jesus in the Jordan?" },
+{ value: 200, clue: "At Mary's request, Jesus performs His first public miracle by turning water into wine.", answer: "What is the Wedding at Cana?" },
+{ value: 300, clue: "Jesus preaches repentance, forgives sins, and announces that the Reign of God is at hand.", answer: "What is the Proclamation of the Kingdom?" },
+{ value: 400, clue: "On Mount Tabor, Jesus shines with dazzling light alongside Moses and Elijah.", answer: "What is the Transfiguration?" },
+{ value: 500, clue: "At the Last Supper, Jesus offers His Body and Blood under the appearances of bread and wine.", answer: "What is the Institution of the Eucharist?" }
+]
+},
+{
+title: "Sorrowful",
+clues: [
+{ value: 100, clue: "Jesus prays in Gethsemane on the night He is betrayed, sweating drops of blood.", answer: "What is the Agony in the Garden?" },
+{ value: 200, clue: "Pilate orders Jesus to be tied to a post and beaten by Roman soldiers.", answer: "What is the Scourging at the Pillar?" },
+{ value: 300, clue: "Soldiers mock Jesus as 'King of the Jews' by pressing braided branches onto His head.", answer: "What is the Crowning with Thorns?" },
+{ value: 400, clue: "Jesus walks the Via Dolorosa to Calvary, aided along the way by Simon of Cyrene.", answer: "What is the Carrying of the Cross?" },
+{ value: 500, clue: "After three hours on the cross at Golgotha, Jesus commends His spirit to the Father.", answer: "What is the Crucifixion and Death of Jesus?" }
+]
+},
+{
+title: "Glorious",
+clues: [
+{ value: 100, clue: "On Easter Sunday morning, the stone is rolled away and the tomb is found empty.", answer: "What is the Resurrection?" },
+{ value: 200, clue: "Forty days after Easter, Jesus rises into heaven before His disciples on the Mount of Olives.", answer: "What is the Ascension?" },
+{ value: 300, clue: "On Pentecost, tongues of fire rest upon Mary and the Apostles in the Upper Room.", answer: "What is the Descent of the Holy Spirit?" },
+{ value: 400, clue: "At the end of her earthly life, Mary is taken up body and soul into heavenly glory.", answer: "What is the Assumption of Mary?" },
+{ value: 500, clue: "Mary is honored in heaven as Queen of Heaven and Earth.", answer: "What is the Coronation of Mary?" }
+]
+},
+{
+title: "Rosary Basics",
+clues: [
+{ value: 100, clue: "This set of mysteries is traditionally prayed on Mondays and Saturdays.", answer: "What are the Joyful Mysteries?" },
+{ value: 200, clue: "This set of mysteries is traditionally prayed on Tuesdays and Fridays.", answer: "What are the Sorrowful Mysteries?" },
+{ value: 300, clue: "Pope St. John Paul II introduced this fourth set of mysteries in 2002, prayed on Thursdays.", answer: "What are the Luminous Mysteries?" },
+{ value: 400, clue: "Each decade of the Rosary consists of one Our Father, one Glory Be, and this many Hail Marys.", answer: "What is ten?" },
+{ value: 500, clue: "This final prayer of the Rosary begins with the words 'Hail, Holy Queen, Mother of Mercy...'", answer: "What is the Salve Regina (Hail, Holy Queen)?" }
+]
+}
+];
+let teams = [
+{ name: "Team 1", score: 0 },
+{ name: "Team 2", score: 0 }
+];
+let currentTurnIndex = 0;
+let activeClue = null;
+let activeTile = null;
+let finalWagers = [];
+const boardEl = document.getElementById("rj-board");
+const scoreboardEl = document.getElementById("rj-scoreboard");
+const turnNameEl = document.getElementById("rj-current-turn-name");
+const nextTurnBtn = document.getElementById("rj-next-turn-btn");
+const setupBtn = document.getElementById("rj-setup-btn");
+const setupPanel = document.getElementById("rj-setup-panel");
+const teamCountSelect = document.getElementById("rj-team-count");
+const teamInputsEl = document.getElementById("rj-team-inputs");
+const startGameBtn = document.getElementById("rj-start-game-btn");
+const resetBtn = document.getElementById("rj-reset-btn");
+const modalEl = document.getElementById("rj-modal");
+const modalHeader = document.getElementById("rj-modal-header");
+const modalClue = document.getElementById("rj-modal-clue");
+const answerBox = document.getElementById("rj-answer-box");
+const modalAnswer = document.getElementById("rj-modal-answer");
+const revealBtn = document.getElementById("rj-reveal-btn");
+const judgeSection = document.getElementById("rj-judge-section");
+const teamScoreControlsEl = document.getElementById("rj-team-score-controls");
+const closeTileBtn = document.getElementById("rj-close-tile-btn");
+const finalBtn = document.getElementById("rj-final-btn");
+const finalModal = document.getElementById("rj-final-modal");
+const fjWagerStep = document.getElementById("rj-fj-wager-step");
+const fjWagerInputs = document.getElementById("rj-fj-wager-inputs");
+const fjLockWagersBtn = document.getElementById("rj-fj-lock-wagers-btn");
+const fjCancelBtn = document.getElementById("rj-fj-cancel-btn");
+const fjClueStep = document.getElementById("rj-fj-clue-step");
+const fjRevealBtn = document.getElementById("rj-fj-reveal-btn");
+const fjJudgeStep = document.getElementById("rj-fj-judge-step");
+const fjJudgeControls = document.getElementById("rj-fj-judge-controls");
+const fjFinishBtn = document.getElementById("rj-fj-finish-btn");
+function formatMoney(val) {
+return (val < 0 ? "-$" : "$") + Math.abs(val);
+}
+function advanceTurn() {
+currentTurnIndex = (currentTurnIndex + 1) % teams.length;
+renderScoreboard();
+}
+function renderTeamInputs() {
+const count = parseInt(teamCountSelect.value, 10);
+teamInputsEl.innerHTML = "";
+for (let i = 0; i < count; i++) {
+const existingName = teams[i] ? teams[i].name : "Team " + (i + 1);
+const input = document.createElement("input");
+input.type = "text";
+input.value = existingName;
+input.placeholder = "Team " + (i + 1) + " Name";
+input.className = "rj-team-name-input";
+input.style.cssText = "padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #ffffff; font-size: 0.95rem;";
+teamInputsEl.appendChild(input);
+}
+}
+function renderScoreboard() {
+if (currentTurnIndex >= teams.length) currentTurnIndex = 0;
+turnNameEl.textContent = teams[currentTurnIndex].name;
+scoreboardEl.innerHTML = "";
+teams.forEach(function(team, idx) {
+const isTurn = idx === currentTurnIndex;
+const card = document.createElement("div");
+card.style.cssText = "background: " + (isTurn ? "#1e3a8a" : "#1e293b") + "; padding: 12px 16px; border-radius: 8px; border: 2px solid " + (isTurn ? "#facc15" : "#334155") + "; display: flex; justify-content: space-between; align-items: center; transition: all 0.15s;";
+const leftCol = document.createElement("div");
+const nameSpan = document.createElement("div");
+nameSpan.textContent = team.name;
+nameSpan.style.cssText = "font-weight: 700; color: #f8fafc; font-size: 1rem;";
+leftCol.appendChild(nameSpan);
+if (isTurn) {
+const turnTag = document.createElement("div");
+turnTag.textContent = "ACTIVE TURN";
+turnTag.style.cssText = "font-size: 0.7rem; font-weight: 800; color: #facc15; letter-spacing: 0.5px; margin-top: 2px;";
+leftCol.appendChild(turnTag);
+}
+const scoreSpan = document.createElement("span");
+scoreSpan.textContent = formatMoney(team.score);
+scoreSpan.style.cssText = "font-weight: 800; font-size: 1.25rem; color: " + (team.score < 0 ? "#f87171" : "#4ade80") + ";";
+card.appendChild(leftCol);
+card.appendChild(scoreSpan);
+scoreboardEl.appendChild(card);
+});
+}
+function applyTeamSetup() {
+const inputs = document.querySelectorAll(".rj-team-name-input");
+const updatedTeams = [];
+inputs.forEach(function(inp, idx) {
+const cleanName = inp.value.trim() || ("Team " + (idx + 1));
+const prevScore = teams[idx] ? teams[idx].score : 0;
+updatedTeams.push({ name: cleanName, score: prevScore });
+});
+teams = updatedTeams;
+if (currentTurnIndex >= teams.length) currentTurnIndex = 0;
+renderScoreboard();
+setupPanel.style.display = "none";
+}
+function renderModalTeamControls() {
+teamScoreControlsEl.innerHTML = "";
+if (!activeClue) return;
+const val = activeClue.value;
+teams.forEach(function(team, idx) {
+const row = document.createElement("div");
+row.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: #172554; padding: 8px 12px; border-radius: 8px; border: 1px solid #1e40af; gap: 10px; flex-wrap: wrap;";
+const label = document.createElement("span");
+label.textContent = team.name + " (" + formatMoney(team.score) + ")";
+label.style.cssText = "font-weight: 700; color: #f8fafc; font-size: 0.95rem;";
+const btnGroup = document.createElement("div");
+btnGroup.style.cssText = "display: flex; gap: 8px;";
+const plusBtn = document.createElement("button");
+plusBtn.textContent = "+$" + val;
+plusBtn.style.cssText = "background: #22c55e; color: #ffffff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer;";
+plusBtn.addEventListener("click", function() {
+teams[idx].score += val;
+renderScoreboard();
+renderModalTeamControls();
+});
+const minusBtn = document.createElement("button");
+minusBtn.textContent = "-$" + val;
+minusBtn.style.cssText = "background: #ef4444; color: #ffffff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer;";
+minusBtn.addEventListener("click", function() {
+teams[idx].score -= val;
+renderScoreboard();
+renderModalTeamControls();
+});
+btnGroup.appendChild(plusBtn);
+btnGroup.appendChild(minusBtn);
+row.appendChild(label);
+row.appendChild(btnGroup);
+teamScoreControlsEl.appendChild(row);
+});
+}
+function closeModal() {
+modalEl.style.display = "none";
+if (activeTile) {
+activeTile.disabled = true;
+activeTile.textContent = "—";
+activeTile.style.background = "#1e293b";
+activeTile.style.color = "#475569";
+activeTile.style.cursor = "default";
+activeTile.style.border = "1px solid #334155";
+}
+activeClue = null;
+activeTile = null;
+advanceTurn();
+}
+function openClue(catTitle, clueObj, tileBtn) {
+activeClue = clueObj;
+activeTile = tileBtn;
+modalHeader.textContent = catTitle + " Mysteries — $" + clueObj.value;
+modalClue.textContent = clueObj.clue;
+modalAnswer.textContent = clueObj.answer;
+answerBox.style.display = "none";
+judgeSection.style.display = "none";
+revealBtn.style.display = "inline-block";
+modalEl.style.display = "flex";
+}
+function buildBoard() {
+teams.forEach(function(t) { t.score = 0; });
+currentTurnIndex = 0;
+renderScoreboard();
+boardEl.innerHTML = "";
+categories.forEach(function(cat) {
+const header = document.createElement("div");
+header.textContent = cat.title;
+header.style.cssText = "background: #1e3a8a; color: #ffffff; font-weight: bold; text-align: center; padding: 14px 8px; border-radius: 8px; border: 2px solid #3b82f6; font-size: 1.05rem; text-transform: uppercase;";
+boardEl.appendChild(header);
+});
+for (let row = 0; row < 5; row++) {
+categories.forEach(function(cat) {
+const clueObj = cat.clues[row];
+const btn = document.createElement("button");
+btn.textContent = "$" + clueObj.value;
+btn.style.cssText = "background: #1d4ed8; color: #facc15; font-weight: 800; font-size: 1.35rem; padding: 20px 10px; border-radius: 8px; border: 2px solid #2563eb; cursor: pointer; transition: transform 0.1s, background 0.15s;";
+btn.addEventListener("mouseover", function() {
+if (!btn.disabled) btn.style.background = "#2563eb";
+});
+btn.addEventListener("mouseout", function() {
+if (!btn.disabled) btn.style.background = "#1d4ed8";
+});
+btn.addEventListener("click", function() { openClue(cat.title, clueObj, btn); });
+boardEl.appendChild(btn);
+});
+}
+}
+// Final Jeopardy Logic
+function openFinalJeopardy() {
+fjWagerInputs.innerHTML = "";
+teams.forEach(function(team, idx) {
+const maxWager = Math.max(team.score, 1000);
+const row = document.createElement("div");
+row.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: #172554; padding: 10px 14px; border-radius: 8px; border: 1px solid #3b82f6; gap: 10px; flex-wrap: wrap;";
+const info = document.createElement("div");
+info.innerHTML = "" + team.name + " (Current: " + formatMoney(team.score) + " | Max: $" + maxWager + ")";
+const input = document.createElement("input");
+input.type = "number";
+input.min = "0";
+input.max = String(maxWager);
+input.value = String(Math.min(500, maxWager));
+input.dataset.idx = String(idx);
+input.dataset.max = String(maxWager);
+input.className = "rj-fj-wager-field";
+input.style.cssText = "width: 110px; padding: 6px 10px; border-radius: 6px; border: 1px solid #60a5fa; background: #0f172a; color: #facc15; font-weight: bold; font-size: 1rem;";
+row.appendChild(info);
+row.appendChild(input);
+fjWagerInputs.appendChild(row);
+});
+fjWagerStep.style.display = "block";
+fjClueStep.style.display = "none";
+fjJudgeStep.style.display = "none";
+finalModal.style.display = "flex";
+}
+fjLockWagersBtn.addEventListener("click", function() {
+finalWagers = [];
+const fields = document.querySelectorAll(".rj-fj-wager-field");
+fields.forEach(function(f) {
+const maxW = parseInt(f.dataset.max, 10);
+let val = parseInt(f.value, 10);
+if (isNaN(val) || val < 0) val = 0;
+if (val > maxW) val = maxW;
+finalWagers.push(val);
+});
+fjWagerStep.style.display = "none";
+fjClueStep.style.display = "block";
+});
+fjRevealBtn.addEventListener("click", function() {
+fjJudgeControls.innerHTML = "";
+teams.forEach(function(team, idx) {
+const wager = finalWagers[idx] || 0;
+const row = document.createElement("div");
+row.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: #172554; padding: 10px 14px; border-radius: 8px; border: 1px solid #3b82f6; gap: 10px; flex-wrap: wrap;";
+const label = document.createElement("span");
+label.textContent = team.name + " (Wager: $" + wager + ")";
+label.style.cssText = "font-weight: 700; color: #f8fafc;";
+const btnGroup = document.createElement("div");
+btnGroup.style.cssText = "display: flex; gap: 8px;";
+const rightBtn = document.createElement("button");
+rightBtn.textContent = "✅ Right (+$" + wager + ")";
+rightBtn.style.cssText = "background: #22c55e; color: #ffffff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer;";
+const wrongBtn = document.createElement("button");
+wrongBtn.textContent = "❌ Wrong (-$" + wager + ")";
+wrongBtn.style.cssText = "background: #ef4444; color: #ffffff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: bold; cursor: pointer;";
+rightBtn.addEventListener("click", function() {
+teams[idx].score += wager;
+renderScoreboard();
+rightBtn.disabled = true;
+wrongBtn.disabled = true;
+rightBtn.style.opacity = "0.6";
+wrongBtn.style.opacity = "0.3";
+});
+wrongBtn.addEventListener("click", function() {
+teams[idx].score -= wager;
+renderScoreboard();
+rightBtn.disabled = true;
+wrongBtn.disabled = true;
+wrongBtn.style.opacity = "0.6";
+rightBtn.style.opacity = "0.3";
+});
+btnGroup.appendChild(rightBtn);
+btnGroup.appendChild(wrongBtn);
+row.appendChild(label);
+row.appendChild(btnGroup);
+fjJudgeControls.appendChild(row);
+});
+fjClueStep.style.display = "none";
+fjJudgeStep.style.display = "block";
+});
+fjCancelBtn.addEventListener("click", function() { finalModal.style.display = "none"; });
+fjFinishBtn.addEventListener("click", function() { finalModal.style.display = "none"; });
+finalBtn.addEventListener("click", openFinalJeopardy);
+nextTurnBtn.addEventListener("click", advanceTurn);
+setupBtn.addEventListener("click", function() {
+setupPanel.style.display = setupPanel.style.display === "none" ? "block" : "none";
+});
+teamCountSelect.addEventListener("change", renderTeamInputs);
+startGameBtn.addEventListener("click", applyTeamSetup);
+revealBtn.addEventListener("click", function() {
+revealBtn.style.display = "none";
+answerBox.style.display = "block";
+renderModalTeamControls();
+judgeSection.style.display = "block";
+});
+closeTileBtn.addEventListener("click", closeModal);
+resetBtn.addEventListener("click", buildBoard);
+renderTeamInputs();
+buildBoard();
+})();
