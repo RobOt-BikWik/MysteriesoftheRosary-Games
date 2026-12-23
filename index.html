@@ -161,32 +161,53 @@
       </div>
 
       <!-- Regular Clue Modal -->
-      <div id="rj-modal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); z-index: 9999; align-items: center; justify-content: center; padding: 20px;">
-Correct Answer
+      <div id="rj-modal" role="dialog" aria-modal="true" aria-labelledby="rj-modal-header" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.88);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+        <div style="width:min(650px,100%);max-height:90vh;overflow-y:auto;background:#0f172a;border:2px solid #3b82f6;border-radius:14px;padding:24px;">
+          <h2 id="rj-modal-header" style="color:#facc15;text-align:center;"></h2>
+          <p id="rj-modal-clue" style="font-size:1.25rem;line-height:1.5;text-align:center;color:#f8fafc;"></p>
+          <div id="rj-answer-box" style="display:none;background:#172554;border:1px solid #60a5fa;border-radius:8px;padding:16px;margin:16px 0;">
+            <div style="font-size:.8rem;color:#93c5fd;font-weight:800;">Correct Answer</div>
+            <div id="rj-modal-answer" style="font-size:1.15rem;font-weight:700;color:#facc15;"></div>
+          </div>
+          <div style="text-align:center;margin:18px 0;"><button id="rj-reveal-btn" style="background:#eab308;color:#0f172a;border:0;padding:11px 20px;border-radius:8px;font-weight:800;cursor:pointer;">Reveal Answer</button></div>
+          <div id="rj-judge-section" style="display:none;">
+            <p style="color:#cbd5e1;text-align:center;">Award or deduct points for each team, then close tile:</p>
+            <div id="rj-team-score-controls" style="display:grid;gap:9px;"></div>
+            <div style="text-align:center;margin-top:20px;"><button id="rj-close-tile-btn" style="background:#22c55e;color:#052e16;border:0;padding:11px 20px;border-radius:8px;font-weight:800;cursor:pointer;">Done / Next Turn</button></div>
+          </div>
+        </div>
+      </div>
 
-Reveal Answer
-Award or deduct points for each team, then close tile:
+      <!-- Final Jeopardy Modal -->
+      <div id="rj-final-modal" role="dialog" aria-modal="true" aria-label="Final Jeopardy" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.92);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+        <div style="width:min(700px,100%);max-height:90vh;overflow-y:auto;background:#0f172a;border:2px solid #eab308;border-radius:14px;padding:24px;">
+          <h2 style="text-align:center;color:#facc15;">⭐ Final Jeopardy ⭐</h2>
+          <div id="rj-fj-wager-step">
+            <h3 style="color:#facc15;">Category: Prayers &amp; History of the Rosary</h3>
+            <p style="color:#cbd5e1;">Enter each team's wager before revealing the Final Jeopardy clue (teams with $0 or less may wager up to $1,000):</p>
+            <div id="rj-fj-wager-inputs" style="display:grid;gap:10px;margin:16px 0;"></div>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <button id="rj-fj-lock-wagers-btn" style="background:#eab308;color:#0f172a;border:0;padding:10px 16px;border-radius:8px;font-weight:800;cursor:pointer;">Lock Wagers &amp; Show Clue</button>
+              <button id="rj-fj-cancel-btn" style="background:#475569;color:white;border:0;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;">Cancel</button>
+            </div>
+          </div>
+          <div id="rj-fj-clue-step" style="display:none;">
+            <p style="color:#cbd5e1;text-align:center;font-size:1.1rem;line-height:1.5;">In 1214, the Blessed Virgin Mary is traditionally believed to have appeared to this saint in Prouille, France, giving him the Rosary as a spiritual weapon.</p>
+            <div id="rj-fj-answer-box" style="display:none;background:#172554;border:1px solid #60a5fa;border-radius:8px;padding:14px;margin:16px 0;">
+              <div style="font-size:.8rem;color:#93c5fd;font-weight:800;">Correct Answer</div>
+              <div style="font-size:1.2rem;color:#facc15;font-weight:800;margin-top:6px;">Who is St. Dominic?</div>
+            </div>
+            <div style="text-align:center;"><button id="rj-fj-reveal-btn" style="background:#eab308;color:#0f172a;border:0;padding:11px 20px;border-radius:8px;font-weight:800;cursor:pointer;">Reveal Final Answer</button></div>
+          </div>
+          <div id="rj-fj-judge-step" style="display:none;">
+            <p style="color:#cbd5e1;text-align:center;">Mark each team's response to automatically add or subtract their wager:</p>
+            <div id="rj-fj-judge-controls" style="display:grid;gap:10px;margin:16px 0;"></div>
+            <div style="text-align:center;"><button id="rj-fj-finish-btn" style="background:#22c55e;color:#052e16;border:0;padding:11px 20px;border-radius:8px;font-weight:800;cursor:pointer;">Finish &amp; See Final Standings</button></div>
+          </div>
+        </div>
+      </div>
 
-Done / Next Turn
-
-
-⭐ Final Jeopardy ⭐
-Category: Prayers & History of the Rosary
-Enter each team's wager before revealing the Final Jeopardy clue (teams with $0 or less may wager up to $1,000):
-Lock Wagers & Show Clue
-Cancel
-
-In 1214, the Blessed Virgin Mary is traditionally believed to have appeared to this saint in Prouille, France, giving him the Rosary as a spiritual weapon.
-
-Reveal Final Answer
-Correct Answer
-Who is St. Dominic?
-
-Mark each team's response to automatically add or subtract their wager:
-
-Finish & See Final Standings
-
-<script>
+      <script>
 // Navigation Tabs
 document.getElementById('tab-sorting').addEventListener('click', function() {
 document.getElementById('game-sorting').classList.add('active');
@@ -584,11 +605,11 @@ boardEl.appendChild(btn);
 function openFinalJeopardy() {
 fjWagerInputs.innerHTML = "";
 teams.forEach(function(team, idx) {
-const maxWager = Math.max(team.score, 1000);
+const maxWager = team.score > 0 ? team.score : 1000;
 const row = document.createElement("div");
 row.style.cssText = "display: flex; justify-content: space-between; align-items: center; background: #172554; padding: 10px 14px; border-radius: 8px; border: 1px solid #3b82f6; gap: 10px; flex-wrap: wrap;";
 const info = document.createElement("div");
-info.innerHTML = "" + team.name + " (Current: " + formatMoney(team.score) + " | Max: $" + maxWager + ")";
+info.textContent = team.name + " (Current: " + formatMoney(team.score) + " | Max: $" + maxWager + ")";
 const input = document.createElement("input");
 input.type = "number";
 input.min = "0";
