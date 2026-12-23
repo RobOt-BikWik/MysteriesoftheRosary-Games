@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mysteries of the Rosary Games</title>
+  <title>Rosary & Bible Games</title>
   <style>
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -47,6 +47,17 @@
     .game-section.active {
       display: block;
     }
+    /* Sorting layout: unsorted cards stay beside the four destinations on desktop. */
+    .sorting-layout { display:grid; grid-template-columns:minmax(230px, 0.85fr) minmax(0, 2fr); gap:16px; align-items:start; }
+    #rg-pool { flex-direction:column; align-items:stretch; justify-content:flex-start; max-height:72vh; overflow-y:auto; margin-bottom:0 !important; }
+    .rg-column { min-height:180px !important; }
+    .rg-card { width:100%; box-sizing:border-box; text-align:left; }
+    .sorting-categories { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .game-panel { max-width:1000px; margin:0 auto; padding:22px; border-radius:12px; box-shadow:0 4px 14px rgba(0,0,0,.10); }
+    .quiz-option { display:block; width:100%; text-align:left; padding:12px 14px; margin:8px 0; border:1px solid #64748b; border-radius:8px; background:#1e293b; color:#f8fafc; cursor:pointer; font-size:1rem; }
+    .quiz-option:hover { background:#334155; }
+    @media(max-width:760px) { .sorting-layout {grid-template-columns:1fr;} #rg-pool {max-height:260px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));} .sorting-categories {grid-template-columns:1fr 1fr;} }
+    @media(max-width:480px) { .sorting-categories {grid-template-columns:1fr;} }
   </style>
 </head>
 <body>
@@ -55,6 +66,7 @@
   <div class="tab-bar">
     <button class="tab-btn active" id="tab-sorting">🧩 Mystery Sorting Game</button>
     <button class="tab-btn" id="tab-jeopardy">🏆 Rosary Jeopardy</button>
+    <button class="tab-btn" id="tab-bible">📖 Bible Trivia</button>
   </div>
 
   <!-- ========================================== -->
@@ -81,11 +93,14 @@
 
       <div id="rg-feedback" style="min-height: 28px; margin-bottom: 15px; text-align: center; font-weight: bold; font-size: 1rem;"></div>
 
-      <!-- Pool of Unsorted Mysteries -->
-      <div id="rg-pool" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 80px; padding: 15px; background: #ffffff; border: 2px dashed #cbd5e1; border-radius: 10px; margin-bottom: 25px;"></div>
-
-      <!-- 4 Category Columns -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 15px;">
+      <div class="sorting-layout">
+        <div>
+          <h3 style="margin:0 0 8px;color:#334155;">Unsorted Mysteries</h3>
+          <div id="rg-pool" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:80px;padding:12px;background:#ffffff;border:2px dashed #cbd5e1;border-radius:10px;"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;color:#334155;">Drop into the correct group</h3>
+          <div class="sorting-categories">
         <div class="rg-column" data-category="Joyful" style="background: #fefce8; border: 2px solid #fde047; border-radius: 10px; padding: 12px; min-height: 260px;">
           <h3 style="margin: 0 0 12px; text-align: center; color: #854d0e; border-bottom: 1px solid #fef08a; padding-bottom: 8px;">Joyful</h3>
           <div class="rg-items" style="display: flex; flex-direction: column; gap: 8px;"></div>
@@ -105,6 +120,8 @@
           <h3 style="margin: 0 0 12px; text-align: center; color: #166534; border-bottom: 1px solid #bbf7d0; padding-bottom: 8px;">Glorious</h3>
           <div class="rg-items" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -121,7 +138,12 @@
           <h2 style="margin: 0; color: #facc15; font-size: 1.6rem; letter-spacing: 0.5px;">Mysteries of the Rosary Jeopardy</h2>
           <p style="margin: 4px 0 0; color: #94a3b8; font-size: 0.9rem;">Play solo or with up to 4 teams! Take turns picking clues, then finish with Final Jeopardy.</p>
         </div>
-        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label for="rj-difficulty" style="color:#cbd5e1;font-weight:700;">Difficulty</label>
+          <select id="rj-difficulty" style="padding:9px;border-radius:8px;background:#1e293b;color:#fff;border:1px solid #475569;font-weight:700;">
+            <option value="hard" selected>Hard – open answer</option>
+            <option value="easy">Easy – multiple choice</option>
+          </select>
           <button id="rj-setup-btn" style="background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 9px 13px; border-radius: 8px; font-weight: bold; cursor: pointer;">👥 Teams</button>
           <button id="rj-final-btn" style="background: #eab308; color: #0f172a; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 800; cursor: pointer;">⭐ Final Jeopardy</button>
           <button id="rj-reset-btn" style="background: #3b82f6; color: white; border: none; padding: 9px 14px; border-radius: 8px; font-weight: bold; cursor: pointer;">Reset Board</button>
@@ -166,6 +188,7 @@
         <div style="width:min(650px,100%);max-height:90vh;overflow-y:auto;background:#0f172a;border:2px solid #3b82f6;border-radius:14px;padding:24px;">
           <h2 id="rj-modal-header" style="color:#facc15;text-align:center;"></h2>
           <p id="rj-modal-clue" style="font-size:1.25rem;line-height:1.5;text-align:center;color:#f8fafc;"></p>
+          <div id="rj-multiple-choice" style="display:none;margin:16px 0;"></div>
           <div id="rj-answer-box" style="display:none;background:#172554;border:1px solid #60a5fa;border-radius:8px;padding:16px;margin:16px 0;">
             <div style="font-size:.8rem;color:#93c5fd;font-weight:800;">Correct Answer</div>
             <div id="rj-modal-answer" style="font-size:1.15rem;font-weight:700;color:#facc15;"></div>
@@ -208,20 +231,39 @@
         </div>
       </div>
 
+  <!-- GAME 3: BIBLE TRIVIA -->
+  <section id="game-bible" class="game-section">
+    <div class="game-panel" style="background:#fff;color:#1e293b;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:2px solid #e2e8f0;padding-bottom:14px;">
+        <div><h2 style="margin:0;color:#166534;">📖 Bible Trivia Challenge</h2><p style="margin:5px 0;color:#64748b;">Choose the best answer and see how many you know!</p></div>
+        <div style="font-weight:800;background:#f0fdf4;padding:10px 14px;border-radius:8px;">Score: <span id="bt-score">0</span> / 10</div>
+      </div>
+      <div style="margin:18px 0 8px;display:flex;justify-content:space-between;color:#64748b;font-weight:700;"><span id="bt-progress">Question 1 of 10</span><span id="bt-result"></span></div>
+      <h3 id="bt-question" style="font-size:1.25rem;line-height:1.45;min-height:58px;"></h3>
+      <div id="bt-options"></div>
+      <div id="bt-feedback" aria-live="polite" style="min-height:28px;font-weight:700;margin:12px 0;"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;"><button id="bt-next" disabled style="background:#166534;color:white;border:0;border-radius:8px;padding:11px 18px;font-weight:800;cursor:pointer;opacity:.5;">Next Question</button><button id="bt-reset" style="background:#e2e8f0;color:#1e293b;border:0;border-radius:8px;padding:11px 18px;font-weight:800;cursor:pointer;">Start Over</button></div>
+    </div>
+  </section>
+
       <script>
 // Navigation Tabs
-document.getElementById('tab-sorting').addEventListener('click', function() {
-document.getElementById('game-sorting').classList.add('active');
-document.getElementById('game-jeopardy').classList.remove('active');
-this.classList.add('active');
-document.getElementById('tab-jeopardy').classList.remove('active');
-});
-document.getElementById('tab-jeopardy').addEventListener('click', function() {
-document.getElementById('game-jeopardy').classList.add('active');
-document.getElementById('game-sorting').classList.remove('active');
-this.classList.add('active');
-document.getElementById('tab-sorting').classList.remove('active');
-});
+(function(){
+  const tabs = [
+    ['tab-sorting','game-sorting'],
+    ['tab-jeopardy','game-jeopardy'],
+    ['tab-bible','game-bible']
+  ];
+  tabs.forEach(function(pair){
+    const btn=document.getElementById(pair[0]);
+    btn.addEventListener('click',function(){
+      tabs.forEach(function(other){
+        document.getElementById(other[0]).classList.toggle('active',other[0]===pair[0]);
+        document.getElementById(other[1]).classList.toggle('active',other[1]===pair[1]);
+      });
+    });
+  });
+})();
 // ==========================================
 // GAME 1: SORTING GAME
 // ==========================================
@@ -318,13 +360,14 @@ card.textContent = item.text;
 card.dataset.category = item.category;
 card.id = "rg-card-" + index;
 card.draggable = true;
+card.className = "rg-card";
 card.style.cssText = "background: #f1f5f9; border: 1px solid #94a3b8; padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; font-weight: 500; color: #1e293b; cursor: grab; user-select: none; transition: transform 0.1s;";
 card.addEventListener("dragstart", function(e) {
 e.dataTransfer.setData("text/plain", card.id);
 });
 card.addEventListener("click", function() {
 if (!card.draggable) return;
-document.querySelectorAll("#rg-pool div").forEach(function(c) { c.style.outline = "none"; });
+document.querySelectorAll(".rg-card").forEach(function(c) { c.style.outline = "none"; });
 if (selectedCard === card) {
 selectedCard = null;
 } else {
@@ -436,6 +479,8 @@ const resetBtn = document.getElementById("rj-reset-btn");
 const modalEl = document.getElementById("rj-modal");
 const modalHeader = document.getElementById("rj-modal-header");
 const modalClue = document.getElementById("rj-modal-clue");
+const difficultySelect = document.getElementById("rj-difficulty");
+const multipleChoiceEl = document.getElementById("rj-multiple-choice");
 const answerBox = document.getElementById("rj-answer-box");
 const modalAnswer = document.getElementById("rj-modal-answer");
 const revealBtn = document.getElementById("rj-reveal-btn");
@@ -571,7 +616,37 @@ modalClue.textContent = clueObj.clue;
 modalAnswer.textContent = clueObj.answer;
 answerBox.style.display = "none";
 judgeSection.style.display = "none";
-revealBtn.style.display = "inline-block";
+multipleChoiceEl.innerHTML = "";
+multipleChoiceEl.style.display = difficultySelect.value === "easy" ? "block" : "none";
+revealBtn.style.display = difficultySelect.value === "easy" ? "none" : "inline-block";
+if (difficultySelect.value === "easy") {
+  const correct = clueObj.answer;
+  const allAnswers = categories.flatMap(function(cat){ return cat.clues.map(function(c){return c.answer;}); });
+  const distractors = allAnswers.filter(function(a){return a !== correct;}).sort(function(){return Math.random()-.5;}).slice(0,3);
+  const choices = distractors.concat([correct]).sort(function(){return Math.random()-.5;});
+  const prompt = document.createElement("p");
+  prompt.textContent = "Choose the correct answer:";
+  prompt.style.cssText = "color:#cbd5e1;font-weight:700;margin:8px 0;";
+  multipleChoiceEl.appendChild(prompt);
+  choices.forEach(function(choice){
+    const option=document.createElement("button");
+    option.type="button"; option.textContent=choice;
+    option.style.cssText="display:block;width:100%;text-align:left;background:#1e293b;color:#f8fafc;border:1px solid #64748b;border-radius:8px;padding:11px 13px;margin:7px 0;cursor:pointer;";
+    option.addEventListener("click",function(){
+      Array.from(multipleChoiceEl.querySelectorAll("button")).forEach(function(b){b.disabled=true;b.style.opacity=".65";});
+      const right=choice===correct;
+      option.style.background=right?"#166534":"#991b1b";
+      const result=document.createElement("p");
+      result.textContent=right?"✅ Correct!":"❌ Not quite. The correct answer is: "+correct;
+      result.style.cssText="font-weight:800;color:"+(right?"#4ade80":"#fca5a5")+";";
+      multipleChoiceEl.appendChild(result);
+      answerBox.style.display="block";
+      renderModalTeamControls();
+      judgeSection.style.display="block";
+    });
+    multipleChoiceEl.appendChild(option);
+  });
+}
 modalEl.style.display = "flex";
 }
 function buildBoard() {
@@ -703,6 +778,33 @@ closeTileBtn.addEventListener("click", closeModal);
 resetBtn.addEventListener("click", buildBoard);
 renderTeamInputs();
 buildBoard();
+})();
+
+// ==========================================
+// GAME 3: BIBLE TRIVIA
+// ==========================================
+(function(){
+ const questions=[
+  {q:"Who built the ark?",a:["Moses","Noah","Abraham","David"],c:1},
+  {q:"What is the first book of the Bible?",a:["Exodus","Psalms","Genesis","Matthew"],c:2},
+  {q:"Who defeated Goliath?",a:["David","Saul","Solomon","Jonathan"],c:0},
+  {q:"Where was Jesus born?",a:["Nazareth","Jerusalem","Bethany","Bethlehem"],c:3},
+  {q:"Who led the Israelites out of Egypt?",a:["Joshua","Moses","Aaron","Joseph"],c:1},
+  {q:"How many apostles did Jesus choose?",a:["10","11","12","14"],c:2},
+  {q:"What did Jesus turn water into at Cana?",a:["Oil","Wine","Milk","Juice"],c:1},
+  {q:"Who was swallowed by a great fish?",a:["Jonah","Peter","Paul","Elijah"],c:0},
+  {q:"What is the last book of the Bible?",a:["Jude","Acts","Romans","Revelation"],c:3},
+  {q:"Which prayer did Jesus teach His disciples?",a:["Hail Mary","The Our Father","The Glory Be","The Creed"],c:1}
+ ];
+ let index=0,score=0,answered=false;
+ const questionEl=document.getElementById('bt-question'),optionsEl=document.getElementById('bt-options'),feedbackEl=document.getElementById('bt-feedback'),progressEl=document.getElementById('bt-progress'),scoreEl=document.getElementById('bt-score'),nextBtn=document.getElementById('bt-next'),resultEl=document.getElementById('bt-result');
+ function render(){
+  answered=false; const item=questions[index]; progressEl.textContent='Question '+(index+1)+' of '+questions.length; questionEl.textContent=item.q; optionsEl.innerHTML=''; feedbackEl.textContent=''; nextBtn.disabled=true; nextBtn.style.opacity='.5'; nextBtn.textContent=index===questions.length-1?'See Results':'Next Question';
+  item.a.forEach(function(answer,i){const b=document.createElement('button');b.className='quiz-option';b.textContent=String.fromCharCode(65+i)+'. '+answer;b.addEventListener('click',function(){if(answered)return;answered=true;const correct=i===item.c;if(correct)score++;scoreEl.textContent=score;Array.from(optionsEl.children).forEach(function(x,j){x.disabled=true;if(j===item.c){x.style.background='#166534';x.style.borderColor='#22c55e';}else if(j===i&&!correct){x.style.background='#991b1b';}});feedbackEl.textContent=correct?'✅ Correct! Great job!':'Not quite. The correct answer is '+item.a[item.c]+'.';feedbackEl.style.color=correct?'#15803d':'#b91c1c';nextBtn.disabled=false;nextBtn.style.opacity='1';});optionsEl.appendChild(b);});
+ }
+ function reset(){index=0;score=0;scoreEl.textContent='0';resultEl.textContent='';nextBtn.style.display='inline-block';render();}
+ nextBtn.addEventListener('click',function(){if(!answered)return;if(index<questions.length-1){index++;render();}else{questionEl.textContent='🎉 You finished Bible Trivia!';optionsEl.innerHTML='';feedbackEl.textContent='Your final score: '+score+' out of '+questions.length+'.';feedbackEl.style.color='#166534';progressEl.textContent='Game complete';nextBtn.style.display='none';resultEl.textContent=score===10?'Perfect score!':'Well played!';}});
+ document.getElementById('bt-reset').addEventListener('click',reset);reset();
 })();
     </script>
 </body>
